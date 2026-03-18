@@ -1,0 +1,1072 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Accessibility Simulator</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Manrope:wght@400;500;600;700&display=swap');
+    
+    :root {
+      /* Base Colors */
+      --bg-primary: #fafafa;
+      --bg-secondary: #ffffff;
+      --bg-tertiary: #f5f5f5;
+      --text-primary: #1a1a1a;
+      --text-secondary: #666666;
+      --text-tertiary: #999999;
+      --border-color: #e0e0e0;
+      --border-strong: #c0c0c0;
+      
+      /* Accent Colors */
+      --accent-primary: #2563eb;
+      --accent-secondary: #059669;
+      --accent-warning: #d97706;
+      --accent-danger: #dc2626;
+      
+      /* Interactive States */
+      --focus-ring: 0 0 0 3px rgba(37, 99, 235, 0.2);
+      --focus-ring-visible: var(--focus-ring);
+      
+      /* Typography */
+      --font-size-base: 16px;
+      --font-size-large: 20px;
+      --font-size-xl: 24px;
+      
+      /* Motion */
+      --motion-duration: 0.3s;
+      --motion-timing: cubic-bezier(0.4, 0, 0.2, 1);
+      
+      /* Contrast Adjustments */
+      --contrast-multiplier: 1;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Manrope', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      line-height: 1.6;
+      font-size: var(--font-size-base);
+      transition: font-size var(--motion-duration) var(--motion-timing);
+    }
+    
+    .app-container {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    
+    /* Header */
+    .header {
+      background: var(--bg-secondary);
+      border-bottom: 2px solid var(--border-color);
+      padding: 2.5rem 2rem 2rem;
+      text-align: center;
+      opacity: 0;
+      animation: fadeInDown 0.8s var(--motion-timing) forwards;
+    }
+    
+    @keyframes fadeInDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .header h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 0.75rem;
+      letter-spacing: -0.02em;
+    }
+    
+    .header .tagline {
+      font-size: 1.25rem;
+      color: var(--text-secondary);
+      font-weight: 500;
+      font-style: italic;
+    }
+    
+    /* Main Content */
+    .main-content {
+      flex: 1;
+      display: flex;
+      gap: 2rem;
+      padding: 2rem;
+      max-width: 1600px;
+      margin: 0 auto;
+      width: 100%;
+    }
+    
+    /* Control Panel */
+    .control-panel {
+      flex: 0 0 380px;
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2rem;
+      height: fit-content;
+      position: sticky;
+      top: 2rem;
+      opacity: 0;
+      animation: fadeInLeft 0.8s 0.2s var(--motion-timing) forwards;
+    }
+    
+    @keyframes fadeInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+    
+    .panel-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--text-tertiary);
+      margin-bottom: 1.5rem;
+      font-weight: 600;
+    }
+    
+    .control-group {
+      margin-bottom: 2rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--border-color);
+    }
+    
+    .control-group:last-child {
+      margin-bottom: 0;
+      padding-bottom: 0;
+      border-bottom: none;
+    }
+    
+    .control-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+      margin-bottom: 0.75rem;
+      font-size: 0.95rem;
+    }
+    
+    .control-description {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      line-height: 1.5;
+    }
+    
+    .radio-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+    
+    .radio-option {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all var(--motion-duration) var(--motion-timing);
+      background: var(--bg-tertiary);
+    }
+    
+    .radio-option:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-secondary);
+      transform: translateX(4px);
+    }
+    
+    .radio-option input[type="radio"] {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      accent-color: var(--accent-primary);
+    }
+    
+    .radio-option input[type="radio"]:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring-visible);
+      border-radius: 50%;
+    }
+    
+    .radio-option label {
+      cursor: pointer;
+      flex: 1;
+      font-size: 0.9rem;
+    }
+    
+    .reset-button {
+      width: 100%;
+      padding: 1rem;
+      background: var(--accent-primary);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: all var(--motion-duration) var(--motion-timing);
+      margin-top: 1.5rem;
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .reset-button:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    
+    .reset-button:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring-visible);
+    }
+    
+    /* Sample UI */
+    .sample-ui {
+      flex: 1;
+      opacity: 0;
+      animation: fadeInUp 0.8s 0.4s var(--motion-timing) forwards;
+    }
+    
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    .ui-card {
+      background: var(--bg-secondary);
+      border: 2px solid var(--border-color);
+      border-radius: 12px;
+      padding: 2.5rem;
+      margin-bottom: 2rem;
+      transition: all var(--motion-duration) var(--motion-timing);
+    }
+    
+    .card-header {
+      margin-bottom: 2rem;
+    }
+    
+    .card-title {
+      font-size: 2rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      letter-spacing: -0.01em;
+    }
+    
+    .card-subtitle {
+      color: var(--text-secondary);
+      font-size: 1.1rem;
+    }
+    
+    .card-content {
+      margin-bottom: 2rem;
+    }
+    
+    .card-text {
+      margin-bottom: 1.5rem;
+      line-height: 1.7;
+    }
+    
+    .feature-list {
+      list-style: none;
+      display: grid;
+      gap: 1rem;
+      margin: 1.5rem 0;
+    }
+    
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      padding: 1rem;
+      background: var(--bg-tertiary);
+      border-radius: 8px;
+      transition: all var(--motion-duration) var(--motion-timing);
+    }
+    
+    .feature-item:hover {
+      transform: translateX(4px);
+      background: var(--bg-primary);
+    }
+    
+    .feature-icon {
+      width: 24px;
+      height: 24px;
+      flex-shrink: 0;
+      color: var(--accent-primary);
+    }
+    
+    .button-group {
+      display: flex;
+      gap: 1rem;
+      flex-wrap: wrap;
+      margin: 2rem 0;
+    }
+    
+    .btn {
+      padding: 0.875rem 1.75rem;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: 2px solid transparent;
+      transition: all var(--motion-duration) var(--motion-timing);
+      font-family: 'Manrope', sans-serif;
+    }
+    
+    .btn:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring-visible);
+    }
+    
+    .btn-primary {
+      background: var(--accent-primary);
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    
+    .btn-secondary {
+      background: transparent;
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+    
+    .btn-secondary:hover {
+      background: var(--bg-tertiary);
+      border-color: var(--text-primary);
+      transform: translateY(-2px);
+    }
+    
+    .btn-success {
+      background: var(--accent-secondary);
+      color: white;
+    }
+    
+    .btn-success:hover {
+      background: #047857;
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.3);
+    }
+    
+    .link {
+      color: var(--accent-primary);
+      text-decoration: none;
+      font-weight: 500;
+      position: relative;
+      transition: all var(--motion-duration) var(--motion-timing);
+    }
+    
+    .link:hover {
+      color: #1d4ed8;
+      text-decoration: underline;
+    }
+    
+    .link:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring-visible);
+      border-radius: 4px;
+      padding: 2px 4px;
+      margin: -2px -4px;
+    }
+    
+    /* Form */
+    .form-section {
+      margin-top: 2rem;
+      padding-top: 2rem;
+      border-top: 2px solid var(--border-color);
+    }
+    
+    .form-group {
+      margin-bottom: 1.5rem;
+    }
+    
+    .form-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 0.5rem;
+      font-size: 0.95rem;
+    }
+    
+    .form-input,
+    .form-select,
+    .form-textarea {
+      width: 100%;
+      padding: 0.875rem;
+      border: 2px solid var(--border-color);
+      border-radius: 8px;
+      font-size: inherit;
+      font-family: inherit;
+      transition: all var(--motion-duration) var(--motion-timing);
+      background: var(--bg-secondary);
+      color: var(--text-primary);
+    }
+    
+    .form-input:hover,
+    .form-select:hover,
+    .form-textarea:hover {
+      border-color: var(--border-strong);
+    }
+    
+    .form-input:focus-visible,
+    .form-select:focus-visible,
+    .form-textarea:focus-visible {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: var(--focus-ring-visible);
+    }
+    
+    .form-textarea {
+      resize: vertical;
+      min-height: 120px;
+    }
+    
+    .checkbox-group {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      background: var(--bg-tertiary);
+      cursor: pointer;
+      transition: all var(--motion-duration) var(--motion-timing);
+    }
+    
+    .checkbox-group:hover {
+      border-color: var(--border-strong);
+      background: var(--bg-secondary);
+    }
+    
+    .checkbox-group input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      cursor: pointer;
+      accent-color: var(--accent-primary);
+    }
+    
+    .checkbox-group input[type="checkbox"]:focus-visible {
+      outline: none;
+      box-shadow: var(--focus-ring-visible);
+      border-radius: 4px;
+    }
+    
+    .checkbox-group label {
+      cursor: pointer;
+      font-size: 0.95rem;
+    }
+    
+    /* Warning Badge */
+    .warning-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      background: rgba(217, 119, 6, 0.1);
+      color: var(--accent-warning);
+      border: 1px solid var(--accent-warning);
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-top: 1rem;
+      animation: warningPulse 2s infinite;
+    }
+    
+    @keyframes warningPulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.7; }
+    }
+    
+    .wcag-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.5rem 1rem;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      font-family: 'JetBrains Mono', monospace;
+      margin-top: 1rem;
+    }
+    
+    .wcag-badge.pass {
+      background: rgba(5, 150, 105, 0.1);
+      color: var(--accent-secondary);
+      border: 1px solid var(--accent-secondary);
+    }
+    
+    .wcag-badge.fail {
+      background: rgba(220, 38, 38, 0.1);
+      color: var(--accent-danger);
+      border: 1px solid var(--accent-danger);
+    }
+    
+    /* Color Vision Filters */
+    body.deuteranopia {
+      filter: url(#deuteranopia-filter);
+    }
+    
+    body.protanopia {
+      filter: url(#protanopia-filter);
+    }
+    
+    body.tritanopia {
+      filter: url(#tritanopia-filter);
+    }
+    
+    /* Low Contrast */
+    body.low-contrast {
+      --text-primary: #4a4a4a;
+      --text-secondary: #8a8a8a;
+      --border-color: #efefef;
+      --border-strong: #d8d8d8;
+      --accent-primary: #7ba3e8;
+      --accent-secondary: #6db89a;
+    }
+    
+    /* Text Size */
+    body.text-large {
+      --font-size-base: 20px;
+    }
+    
+    body.text-xl {
+      --font-size-base: 24px;
+    }
+    
+    /* Reduced Motion */
+    body.reduced-motion * {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+    }
+    
+    /* Focus Invisible */
+    body.focus-invisible *:focus-visible {
+      outline: none !important;
+      box-shadow: none !important;
+    }
+    
+    /* Responsive */
+    @media (max-width: 1200px) {
+      .main-content {
+        flex-direction: column;
+      }
+      
+      .control-panel {
+        flex: 1;
+        position: static;
+      }
+    }
+    
+    @media (max-width: 768px) {
+      .header h1 {
+        font-size: 2rem;
+      }
+      
+      .main-content {
+        padding: 1rem;
+      }
+      
+      .control-panel,
+      .ui-card {
+        padding: 1.5rem;
+      }
+      
+      .button-group {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- SVG Filters for Color Vision Deficiency -->
+  <svg style="display: none;">
+    <defs>
+      <!-- Deuteranopia (Green-blind) -->
+      <filter id="deuteranopia-filter">
+        <feColorMatrix type="matrix" values="0.625 0.375 0   0 0
+                                               0.7   0.3   0   0 0
+                                               0     0.3   0.7 0 0
+                                               0     0     0   1 0"/>
+      </filter>
+      
+      <!-- Protanopia (Red-blind) -->
+      <filter id="protanopia-filter">
+        <feColorMatrix type="matrix" values="0.567 0.433 0     0 0
+                                               0.558 0.442 0     0 0
+                                               0     0.242 0.758 0 0
+                                               0     0     0     1 0"/>
+      </filter>
+      
+      <!-- Tritanopia (Blue-blind) -->
+      <filter id="tritanopia-filter">
+        <feColorMatrix type="matrix" values="0.95  0.05  0     0 0
+                                               0     0.433 0.567 0 0
+                                               0     0.475 0.525 0 0
+                                               0     0     0     1 0"/>
+      </filter>
+    </defs>
+  </svg>
+
+  <div id="root"></div>
+
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+    const { useState, useEffect } = React;
+
+    function App() {
+      const [colorVision, setColorVision] = useState('normal');
+      const [contrast, setContrast] = useState('normal');
+      const [motion, setMotion] = useState('normal');
+      const [textSize, setTextSize] = useState('normal');
+      const [focusMode, setFocusMode] = useState('visible');
+
+      useEffect(() => {
+        const body = document.body;
+        
+        // Color Vision
+        body.classList.remove('deuteranopia', 'protanopia', 'tritanopia');
+        if (colorVision !== 'normal') {
+          body.classList.add(colorVision);
+        }
+        
+        // Contrast
+        body.classList.remove('low-contrast');
+        if (contrast === 'low') {
+          body.classList.add('low-contrast');
+        }
+        
+        // Motion
+        body.classList.remove('reduced-motion');
+        if (motion === 'reduced') {
+          body.classList.add('reduced-motion');
+        }
+        
+        // Text Size
+        body.classList.remove('text-large', 'text-xl');
+        if (textSize === 'large') {
+          body.classList.add('text-large');
+        } else if (textSize === 'xl') {
+          body.classList.add('text-xl');
+        }
+        
+        // Focus Mode
+        body.classList.remove('focus-invisible');
+        if (focusMode === 'invisible') {
+          body.classList.add('focus-invisible');
+        }
+      }, [colorVision, contrast, motion, textSize, focusMode]);
+
+      const resetToDefaults = () => {
+        setColorVision('normal');
+        setContrast('normal');
+        setMotion('normal');
+        setTextSize('normal');
+        setFocusMode('visible');
+      };
+
+      const hasIssues = contrast === 'low' || focusMode === 'invisible';
+      const contrastFails = contrast === 'low';
+      const focusFails = focusMode === 'invisible';
+
+      return (
+        <div className="app-container">
+          <header className="header">
+            <h1>Accessibility Simulator</h1>
+            <p className="tagline">Accessibility isn't a feature. It's an experience.</p>
+          </header>
+
+          <main className="main-content">
+            <aside className="control-panel">
+              <div className="panel-title">Simulation Controls</div>
+
+              <div className="control-group">
+                <div className="control-label">
+                  <span>👁️</span>
+                  <span>Color Vision</span>
+                </div>
+                <p className="control-description">
+                  Experience how color-blind users perceive interfaces. Affects approximately 8% of men and 0.5% of women.
+                </p>
+                <div className="radio-group">
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="cv-normal" 
+                      name="colorVision" 
+                      value="normal"
+                      checked={colorVision === 'normal'}
+                      onChange={(e) => setColorVision(e.target.value)}
+                    />
+                    <label htmlFor="cv-normal">Normal Vision</label>
+                  </div>
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="cv-deuteranopia" 
+                      name="colorVision" 
+                      value="deuteranopia"
+                      checked={colorVision === 'deuteranopia'}
+                      onChange={(e) => setColorVision(e.target.value)}
+                    />
+                    <label htmlFor="cv-deuteranopia">Deuteranopia (Green-blind)</label>
+                  </div>
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="cv-protanopia" 
+                      name="colorVision" 
+                      value="protanopia"
+                      checked={colorVision === 'protanopia'}
+                      onChange={(e) => setColorVision(e.target.value)}
+                    />
+                    <label htmlFor="cv-protanopia">Protanopia (Red-blind)</label>
+                  </div>
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="cv-tritanopia" 
+                      name="colorVision" 
+                      value="tritanopia"
+                      checked={colorVision === 'tritanopia'}
+                      onChange={(e) => setColorVision(e.target.value)}
+                    />
+                    <label htmlFor="cv-tritanopia">Tritanopia (Blue-blind)</label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="control-group">
+                <div className="control-label">
+                  <span>🎨</span>
+                  <span>Contrast Level</span>
+                </div>
+                <p className="control-description">
+                  Low contrast makes text harder to read for users with low vision or screen glare.
+                </p>
+                <div className="radio-group">
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="contrast-normal" 
+                      name="contrast" 
+                      value="normal"
+                      checked={contrast === 'normal'}
+                      onChange={(e) => setContrast(e.target.value)}
+                    />
+                    <label htmlFor="contrast-normal">Normal Contrast</label>
+                  </div>
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="contrast-low" 
+                      name="contrast" 
+                      value="low"
+                      checked={contrast === 'low'}
+                      onChange={(e) => setContrast(e.target.value)}
+                    />
+                    <label htmlFor="contrast-low">Low Contrast</label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="control-group">
+                <div className="control-label">
+                  <span>⚡</span>
+                  <span>Motion Preference</span>
+                </div>
+                <p className="control-description">
+                  Reduced motion prevents vestibular disorders and motion sensitivity issues.
+                </p>
+                <div className="radio-group">
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="motion-normal" 
+                      name="motion" 
+                      value="normal"
+                      checked={motion === 'normal'}
+                      onChange={(e) => setMotion(e.target.value)}
+                    />
+                    <label htmlFor="motion-normal">Normal Motion</label>
+                  </div>
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="motion-reduced" 
+                      name="motion" 
+                      value="reduced"
+                      checked={motion === 'reduced'}
+                      onChange={(e) => setMotion(e.target.value)}
+                    />
+                    <label htmlFor="motion-reduced">Reduced Motion</label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="control-group">
+                <div className="control-label">
+                  <span>📏</span>
+                  <span>Text Size</span>
+                </div>
+                <p className="control-description">
+                  Larger text helps users with low vision, aging eyes, or reading difficulties.
+                </p>
+                <div className="radio-group">
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="text-normal" 
+                      name="textSize" 
+                      value="normal"
+                      checked={textSize === 'normal'}
+                      onChange={(e) => setTextSize(e.target.value)}
+                    />
+                    <label htmlFor="text-normal">Normal (16px)</label>
+                  </div>
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="text-large" 
+                      name="textSize" 
+                      value="large"
+                      checked={textSize === 'large'}
+                      onChange={(e) => setTextSize(e.target.value)}
+                    />
+                    <label htmlFor="text-large">Large (20px)</label>
+                  </div>
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="text-xl" 
+                      name="textSize" 
+                      value="xl"
+                      checked={textSize === 'xl'}
+                      onChange={(e) => setTextSize(e.target.value)}
+                    />
+                    <label htmlFor="text-xl">Extra Large (24px)</label>
+                  </div>
+                </div>
+              </div>
+
+              <div className="control-group">
+                <div className="control-label">
+                  <span>🎯</span>
+                  <span>Focus Indicators</span>
+                </div>
+                <p className="control-description">
+                  Focus indicators are critical for keyboard navigation. Without them, users can't tell where they are.
+                </p>
+                <div className="radio-group">
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="focus-visible" 
+                      name="focusMode" 
+                      value="visible"
+                      checked={focusMode === 'visible'}
+                      onChange={(e) => setFocusMode(e.target.value)}
+                    />
+                    <label htmlFor="focus-visible">Visible Focus</label>
+                  </div>
+                  <div className="radio-option">
+                    <input 
+                      type="radio" 
+                      id="focus-invisible" 
+                      name="focusMode" 
+                      value="invisible"
+                      checked={focusMode === 'invisible'}
+                      onChange={(e) => setFocusMode(e.target.value)}
+                    />
+                    <label htmlFor="focus-invisible">Invisible Focus</label>
+                  </div>
+                </div>
+              </div>
+
+              <button className="reset-button" onClick={resetToDefaults}>
+                Reset to Accessible Defaults
+              </button>
+            </aside>
+
+            <section className="sample-ui">
+              <div className="ui-card">
+                <div className="card-header">
+                  <h2 className="card-title">Welcome to Our Platform</h2>
+                  <p className="card-subtitle">Experience the difference that accessible design makes</p>
+                </div>
+
+                <div className="card-content">
+                  <p className="card-text">
+                    Accessibility ensures that everyone, regardless of their abilities or circumstances, 
+                    can navigate, understand, and interact with digital content. Good design considers 
+                    vision impairments, motor difficulties, cognitive differences, and situational limitations.
+                  </p>
+
+                  <ul className="feature-list">
+                    <li className="feature-item">
+                      <svg className="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>Clear visual hierarchy and sufficient color contrast</span>
+                    </li>
+                    <li className="feature-item">
+                      <svg className="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>Keyboard navigation with visible focus indicators</span>
+                    </li>
+                    <li className="feature-item">
+                      <svg className="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>Flexible text sizing and responsive layouts</span>
+                    </li>
+                    <li className="feature-item">
+                      <svg className="feature-icon" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                      </svg>
+                      <span>Reduced motion options for sensitive users</span>
+                    </li>
+                  </ul>
+
+                  <p className="card-text">
+                    Learn more about inclusive design in our{' '}
+                    <a href="#" className="link">accessibility guidelines</a> or{' '}
+                    <a href="#" className="link">get started with our resources</a>.
+                  </p>
+                </div>
+
+                <div className="button-group">
+                  <button className="btn btn-primary">Get Started</button>
+                  <button className="btn btn-secondary">Learn More</button>
+                  <button className="btn btn-success">Contact Us</button>
+                </div>
+
+                {hasIssues && (
+                  <div>
+                    {contrastFails && (
+                      <div className="warning-badge">
+                        ⚠️ Low contrast may fail WCAG AA standards
+                      </div>
+                    )}
+                    {focusFails && (
+                      <div className="warning-badge">
+                        ⚠️ Invisible focus indicators create keyboard navigation barriers
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {!hasIssues && (
+                  <div className="wcag-badge pass">
+                    ✓ WCAG 2.1 AA Compliant
+                  </div>
+                )}
+                {hasIssues && (
+                  <div className="wcag-badge fail">
+                    ✗ Does Not Meet WCAG Standards
+                  </div>
+                )}
+
+                <div className="form-section">
+                  <h3 style={{ marginBottom: '1.5rem', fontSize: '1.5rem', fontWeight: '600' }}>
+                    Contact Form
+                  </h3>
+                  
+                  <div className="form-group">
+                    <label htmlFor="name" className="form-label">Full Name</label>
+                    <input 
+                      type="text" 
+                      id="name" 
+                      className="form-input" 
+                      placeholder="Enter your name"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="email" className="form-label">Email Address</label>
+                    <input 
+                      type="email" 
+                      id="email" 
+                      className="form-input" 
+                      placeholder="you@example.com"
+                    />
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="subject" className="form-label">Subject</label>
+                    <select id="subject" className="form-select">
+                      <option>General Inquiry</option>
+                      <option>Technical Support</option>
+                      <option>Accessibility Feedback</option>
+                      <option>Partnership Opportunity</option>
+                    </select>
+                  </div>
+
+                  <div className="form-group">
+                    <label htmlFor="message" className="form-label">Message</label>
+                    <textarea 
+                      id="message" 
+                      className="form-textarea" 
+                      placeholder="Tell us what's on your mind..."
+                    ></textarea>
+                  </div>
+
+                  <div className="form-group">
+                    <div className="checkbox-group">
+                      <input type="checkbox" id="newsletter" />
+                      <label htmlFor="newsletter">
+                        Subscribe to our accessibility newsletter
+                      </label>
+                    </div>
+                  </div>
+
+                  <button className="btn btn-primary">Send Message</button>
+                </div>
+              </div>
+            </section>
+          </main>
+        </div>
+      );
+    }
+
+    ReactDOM.render(<App />, document.getElementById('root'));
+  </script>
+</body>
+</html>
